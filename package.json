@@ -1,0 +1,15 @@
+{
+  "description": "Sistema de gestão para barbearia — site + API num serviço só (Render) com PostgreSQL no Neon",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "barbearia",
+  "private": true,
+  "scripts": {
+    "build": "npm ci --include=dev --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "start": "npm --prefix backend run migrate && npm --prefix backend run seed && npm --prefix backend start"
+  },
+  "version": "1.0.0"
+}

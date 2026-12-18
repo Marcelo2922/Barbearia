@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  BARBER
+}
+
+enum ApptStatus {
+  CONFIRMED
+  CANCELED
+  DONE
+  NO_SHOW
+}
+
+enum MoveType {
+  IN
+  OUT
+}
+
+enum Method {
+  CASH
+  PIX
+  DEBIT
+  CREDIT
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+}
+
+model Professional {
+  id           Int                   @id @default(autoincrement())
+  name         String
+  active       Boolean               @default(true)
+  workStart    String                @default("09:00")
+  workEnd      String                @default("19:00")
+  workDays     Int[]                 @default([1, 2, 3, 4, 5, 6])
+  services     ProfessionalService[]
+  appointments Appointment[]
+  blocks       Block[]
+}
+
+model Service {
+  id            Int                   @id @default(autoincrement())
+  name          String
+  description   String?
+  priceCents    Int
+  durationMin   Int
+  active        Boolean               @default(true)
+  professionals ProfessionalService[]
+  appointments  Appointment[]
+}
+
+model ProfessionalService {
+  professionalId Int
+  serviceId      Int
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  service        Service      @relation(fields: [serviceId], references: [id])
+
+  @@id([professionalId, serviceId])
+}
+
+model Customer {
+  id           Int           @id @default(autoincrement())
+  name         String
+  phone        String        @unique
+  notes        String?
+  appointments Appointment[]
+}
+
+model Appointment {
+  id             Int          @id @default(autoincrement())
+  professionalId Int
+  serviceId      Int
+  customerId     Int
+  startsAt       DateTime
+  endsAt         DateTime
+  status         ApptStatus   @default(CONFIRMED)
+  token          String       @unique
+  priceCents     Int
+  reminderSent   Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  service        Service      @relation(fields: [serviceId], references: [id])
+  customer       Customer     @relation(fields: [customerId], references: [id])
+
+  @@index([professionalId, startsAt])
+}
+
+model Block {
+  id             Int           @id @default(autoincrement())
+  professionalId Int?
+  startsAt       DateTime
+  endsAt         DateTime
+  reason         String?
+  professional   Professional? @relation(fields: [professionalId], references: [id])
+}
+
+model CashDay {
+  date         DateTime  @id @db.Date
+  openingCents Int
+  closingCents Int?
+  closed       Boolean   @default(false)
+  closedAt     DateTime?
+}
+
+model Movement {
+  id            Int      @id @default(autoincrement())
+  date          DateTime @db.Date
+  type          MoveType
+  method        Method
+  category      String
+  description   String?
+  amountCents   Int
+  appointmentId Int?
+  createdAt     DateTime @default(now())
+
+  @@index([date])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  detail    Json?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}

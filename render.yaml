@@ -1,0 +1,22 @@
+# Configuração do Render (Blueprint). Ao criar o serviço pelo Blueprint,
+# o Render lê este arquivo e já preenche build, start e variáveis.
+# A única coisa que você cola na mão é a DATABASE_URL (do Neon).
+services:
+  - type: web
+    name: barbearia
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # você cola o endereço do Neon no painel do Render
+      - key: JWT_SECRET
+        generateValue: true # o Render inventa uma senha forte sozinho
+      - key: NODE_ENV
+        value: production
+      - key: TZ_OFFSET_MIN
+        value: "-180"
+      - key: TZ_NAME
+        value: America/Sao_Paulo
